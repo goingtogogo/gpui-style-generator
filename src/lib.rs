@@ -1,3 +1,9 @@
+//! GPUI Style Generator: design box shadows and gradients, then copy the GPUI code.
+
+mod codegen;
+mod model;
+mod presets;
+
 use gpui::{App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size};
 use gpui_platform::application;
 
@@ -12,7 +18,10 @@ pub fn run() {
     application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(800.), px(600.)), cx);
         cx.open_window(
-            WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() },
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                ..Default::default()
+            },
             |_, cx| cx.new(|_| Hello),
         )
         .detach_and_log_err(cx);
