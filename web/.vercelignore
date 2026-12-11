@@ -1,0 +1,4 @@
+# Upload only the finished site. Rust sources and build files stay on your computer.
+/*
+!/dist
+!/vercel.json

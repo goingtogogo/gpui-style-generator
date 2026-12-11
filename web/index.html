@@ -2,13 +2,74 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0" />
-        <title>GPUI Style Generator</title>
-        <link data-trunk rel="rust" data-bin="gpui-style-generator-web" data-bindgen-target="web" data-keep-debug data-wasm-opt="0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <!-- The site's address. If it changes, update it here, in robots.txt and in sitemap.xml. -->
+        <link rel="canonical" href="https://gpui-style-generator.gngtgg.space/" />
+
+        <title>GPUI Style Generator: box shadow and gradient code for GPUI</title>
+        <meta name="description" content="A visual playground for GPUI box shadows and gradients. Adjust them with a live preview and copy the Rust code." />
+        <meta name="robots" content="index, follow" />
+        <meta name="theme-color" content="#fbfbff" />
+        <link data-trunk rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+        <!-- Link previews (Slack, X, LinkedIn, Telegram, iMessage...). -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="GPUI Style Generator" />
+        <meta property="og:title" content="GPUI Style Generator" />
+        <meta property="og:description" content="A visual playground for GPUI box shadows and gradients." />
+        <meta property="og:url" content="https://gpui-style-generator.gngtgg.space/" />
+        <meta property="og:image" content="https://gpui-style-generator.gngtgg.space/og-image.png" />
+        <meta property="og:image:width" content="1490" />
+        <meta property="og:image:height" content="838" />
+        <meta property="og:image:alt" content="GPUI Style Generator: sliders on the left, a card with a soft shadow in the middle, GPUI Rust code below." />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="GPUI Style Generator" />
+        <meta name="twitter:description" content="A visual playground for GPUI box shadows and gradients." />
+        <meta name="twitter:image" content="https://gpui-style-generator.gngtgg.space/og-image.png" />
+
+        <!-- Tells search engines this page is a free web app. -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "GPUI Style Generator",
+                "url": "https://gpui-style-generator.gngtgg.space/",
+                "description": "A visual playground for GPUI box shadows and gradients. Adjust them with a live preview and copy the Rust code.",
+                "applicationCategory": "DeveloperApplication",
+                "operatingSystem": "Any (web browser with WebGPU or WebGL2)",
+                "browserRequirements": "Requires JavaScript and WebAssembly",
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+            }
+        </script>
+
+        <link data-trunk rel="copy-file" href="og-image.png" />
+        <link data-trunk rel="copy-file" href="robots.txt" />
+        <link data-trunk rel="copy-file" href="sitemap.xml" />
+        <link data-trunk rel="rust" data-bin="gpui-style-generator-web" data-bindgen-target="web" data-wasm-opt="0" />
+
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
-            html, body { margin: 0; height: 100%; background: #f4f4f7; }
+            html, body { height: 100%; background: #fbfbff; }
+            /* Readable page text for search engines and people without JavaScript.
+               It also shows while the app loads; the app's canvas then covers it. */
+            #about {
+                position: fixed;
+                inset: 0;
+                overflow-y: auto;
+                padding: 3rem 1.5rem;
+                font: 15px/1.6 system-ui, sans-serif;
+                color: #45556c;
+            }
+            #about > div { max-width: 40rem; margin: 0 auto; }
+            #about h1 { font-size: 1.75rem; font-weight: 600; color: #0f172b; margin-bottom: 0.5rem; }
+            #about a { color: #6b72ff; }
+            #about .loading { margin-top: 1.5rem; color: #62748e; }
             canvas {
+                position: fixed;
+                inset: 0;
+                z-index: 1;
                 display: block;
                 width: 100%;
                 height: 100%;
@@ -19,5 +80,17 @@
             }
         </style>
     </head>
-    <body></body>
+    <body>
+        <main id="about">
+            <div>
+                <h1>&gt;_ GPUI Style Generator</h1>
+                <p>
+                    A visual playground for <a href="https://github.com/zed-industries/gpui">GPUI</a> box shadows and
+                    gradients. Adjust them with a live preview and copy the Rust code.
+                </p>
+                <noscript><p class="loading">This tool needs JavaScript to run.</p></noscript>
+                <p class="loading" aria-live="polite">Loading…</p>
+            </div>
+        </main>
+    </body>
 </html>
