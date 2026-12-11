@@ -13,7 +13,7 @@ use gpui::{
 actions!(
     text_field,
     [
-        Backspace, Delete, Left, Right, SelectAll, Home, End, Paste, Enter, Escape
+        Backspace, Delete, Left, Right, SelectAll, Paste, Enter, Escape
     ]
 );
 
@@ -25,8 +25,6 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("delete", Delete, context),
         KeyBinding::new("left", Left, context),
         KeyBinding::new("right", Right, context),
-        KeyBinding::new("home", Home, context),
-        KeyBinding::new("end", End, context),
         // Both, so the same bindings work on macOS and on Windows/Linux (and in any browser).
         KeyBinding::new("cmd-a", SelectAll, context),
         KeyBinding::new("ctrl-a", SelectAll, context),
@@ -122,14 +120,6 @@ impl TextField {
             self.selected_range.end
         };
         self.move_to(target, window, cx);
-    }
-
-    fn home(&mut self, _: &Home, window: &mut Window, cx: &mut Context<Self>) {
-        self.move_to(0, window, cx);
-    }
-
-    fn end(&mut self, _: &End, window: &mut Window, cx: &mut Context<Self>) {
-        self.move_to(self.content.len(), window, cx);
     }
 
     fn select_all(&mut self, _: &SelectAll, window: &mut Window, cx: &mut Context<Self>) {
@@ -451,8 +441,6 @@ impl Render for TextField {
             .on_action(cx.listener(Self::delete))
             .on_action(cx.listener(Self::left))
             .on_action(cx.listener(Self::right))
-            .on_action(cx.listener(Self::home))
-            .on_action(cx.listener(Self::end))
             .on_action(cx.listener(Self::select_all))
             .on_action(cx.listener(Self::paste))
             .on_action(cx.listener(Self::enter))
