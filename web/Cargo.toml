@@ -1,0 +1,17 @@
+# Separate workspace: the browser build needs nightly and its own wasm flags.
+[workspace]
+
+[package]
+name = "gpui_style_generator_web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "gpui-style-generator-web"
+path = "src/main.rs"
+
+[dependencies]
+gpui_style_generator = { path = ".." }
+gpui_platform = { git = "https://github.com/zed-industries/gpui", rev = "cb549019fb2982acbfc92f86cf8db6347cf2a188" }
+wasm-bindgen = "0.2"
