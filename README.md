@@ -1,23 +1,12 @@
 # >_ GPUI Style Generator
 
-Design box shadows and gradients for [GPUI](https://github.com/zed-industries/gpui) apps, then copy the Rust code.
+A visual playground for Rust [GPUI](https://github.com/zed-industries/gpui) box shadows and gradients that are ready to paste into the app or your agent.
 
-**Try it in your browser:** <https://gpui-style-generator.gngtgg.space>
+<https://gpui-style-generator.gngtgg.space>
 
 ![GPUI Style Generator: shadow presets and sliders on the left, a sample card, and the generated GPUI code](docs/screenshot.png)
 
-## Features
-
-- **Box shadows:** stack several layers, and set the color, offset, blur, spread and inset for each one.
-- **Gradients:** set the angle, two color stops and the color space (sRGB or Oklab).
-- **Colors:** use a color picker, sliders or a hex value.
-- **Live preview** on a light or dark background.
-- **Presets** to start from: 6 shadows and 11 gradients.
-- **Copy** the GPUI Rust code. The nearest CSS is shown too.
-
 ## Run it locally
-
-You need [Rust](https://rustup.rs). The first build takes a few minutes.
 
 Desktop app:
 
@@ -51,7 +40,7 @@ div()
     ])
 ```
 
-Every number in GPUI's `hsla()` goes from 0 to 1, including the hue. The tool converts hue degrees for you,
+Every number in [GPUI](https://github.com/zed-industries/gpui)'s `hsla()` goes from 0 to 1, including the hue. The tool converts hue degrees for you,
 so 180° becomes `0.5`.
 
-Built with GPUI at revision `cb549019`. GPUI allows only two color stops in a gradient.
+[GPUI](https://github.com/zed-industries/gpui) allows only two color stops in a gradient.
