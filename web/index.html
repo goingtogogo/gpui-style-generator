@@ -8,7 +8,7 @@
         <link rel="canonical" href="https://gpui-style-generator.gngtgg.space/" />
 
         <title>GPUI Style Generator: box shadow and gradient code for GPUI</title>
-        <meta name="description" content="Design box shadows and linear gradients for GPUI (the Rust UI framework behind the Zed editor) with live preview, then copy ready-to-paste GPUI Rust code. Free, runs in your browser." />
+        <meta name="description" content="A visual playground for GPUI box shadows and gradients. Adjust them with a live preview and copy the Rust code." />
         <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#fbfbff" />
         <link data-trunk rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -17,7 +17,7 @@
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="GPUI Style Generator" />
         <meta property="og:title" content="GPUI Style Generator" />
-        <meta property="og:description" content="Design box shadows and gradients for GPUI with live preview, then copy the Rust code." />
+        <meta property="og:description" content="A visual playground for GPUI box shadows and gradients." />
         <meta property="og:url" content="https://gpui-style-generator.gngtgg.space/" />
         <meta property="og:image" content="https://gpui-style-generator.gngtgg.space/og-image.png" />
         <meta property="og:image:width" content="1490" />
@@ -25,7 +25,7 @@
         <meta property="og:image:alt" content="GPUI Style Generator: sliders on the left, a card with a soft shadow in the middle, GPUI Rust code below." />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="GPUI Style Generator" />
-        <meta name="twitter:description" content="Design box shadows and gradients for GPUI with live preview, then copy the Rust code." />
+        <meta name="twitter:description" content="A visual playground for GPUI box shadows and gradients." />
         <meta name="twitter:image" content="https://gpui-style-generator.gngtgg.space/og-image.png" />
 
         <!-- Tells search engines this page is a free web app. -->
@@ -35,7 +35,7 @@
                 "@type": "WebApplication",
                 "name": "GPUI Style Generator",
                 "url": "https://gpui-style-generator.gngtgg.space/",
-                "description": "Design box shadows and linear gradients for GPUI with live preview, then copy ready-to-paste GPUI Rust code.",
+                "description": "A visual playground for GPUI box shadows and gradients. Adjust them with a live preview and copy the Rust code.",
                 "applicationCategory": "DeveloperApplication",
                 "operatingSystem": "Any (web browser with WebGPU or WebGL2)",
                 "browserRequirements": "Requires JavaScript and WebAssembly",
@@ -64,9 +64,7 @@
             }
             #about > div { max-width: 40rem; margin: 0 auto; }
             #about h1 { font-size: 1.75rem; font-weight: 600; color: #0f172b; margin-bottom: 0.5rem; }
-            #about h2 { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #6b72ff; margin: 1.5rem 0 0.5rem; }
-            #about ul, #about ol { padding-left: 1.25rem; }
-            #about code { font-family: ui-monospace, monospace; background: #f1f5f9; color: #1d293d; padding: 0.1em 0.35em; border-radius: 4px; }
+            #about a { color: #6b72ff; }
             #about .loading { margin-top: 1.5rem; color: #62748e; }
             canvas {
                 position: fixed;
@@ -87,29 +85,11 @@
             <div>
                 <h1>&gt;_ GPUI Style Generator</h1>
                 <p>
-                    A free tool for designing <strong>box shadows</strong> and <strong>linear gradients</strong> for
-                    GPUI, the Rust UI framework behind the Zed editor. Move the sliders, watch a sample card change,
-                    then copy GPUI Rust code you can paste straight into your app.
+                    A visual playground for <a href="https://github.com/zed-industries/gpui">GPUI</a> box shadows and
+                    gradients. Adjust them with a live preview and copy the Rust code.
                 </p>
-
-                <h2>What you can do</h2>
-                <ul>
-                    <li>Stack several shadow layers, with color, offset, blur, spread and inset for each one: every field of GPUI's <code>BoxShadow</code>.</li>
-                    <li>Make gradients with <code>linear_gradient</code>: angle, two color stops and the sRGB or Oklab color space.</li>
-                    <li>Pick colors with a color picker, sliders or a hex value.</li>
-                    <li>Start from presets: soft cards, a modal, an inset well, and 11 gradients.</li>
-                    <li>Copy the GPUI Rust code, and see the nearest CSS next to it.</li>
-                </ul>
-
-                <h2>How to use it</h2>
-                <ol>
-                    <li>Pick a preset, or start from the default.</li>
-                    <li>Change the values with the sliders, or click a number to type one.</li>
-                    <li>Press copy and paste the code into your GPUI app.</li>
-                </ol>
-
-                <noscript><p class="loading">This tool needs JavaScript and WebAssembly. Please turn on JavaScript to use it.</p></noscript>
-                <p class="loading" aria-live="polite">Loading the editor…</p>
+                <noscript><p class="loading">This tool needs JavaScript to run.</p></noscript>
+                <p class="loading" aria-live="polite">Loading…</p>
             </div>
         </main>
     </body>
