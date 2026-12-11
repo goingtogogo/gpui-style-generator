@@ -44,6 +44,12 @@
             }
         </script>
 
+        <!-- Vercel Web Analytics. The script only exists on Vercel, so it's a harmless 404 locally. -->
+        <script>
+            window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        </script>
+        <script defer src="/_vercel/insights/script.js"></script>
+
         <link data-trunk rel="copy-file" href="og-image.png" />
         <link data-trunk rel="copy-file" href="robots.txt" />
         <link data-trunk rel="copy-file" href="sitemap.xml" />
