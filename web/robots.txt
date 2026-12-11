@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gpui-style-generator.gngtgg.space/sitemap.xml
