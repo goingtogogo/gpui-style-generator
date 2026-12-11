@@ -55,7 +55,10 @@ impl Color {
     pub fn hsv(&self) -> (f32, f32) {
         let (s, l) = (self.saturation / 100.0, self.lightness / 100.0);
         let v = l + s * l.min(1.0 - l);
-        let s_v = if v == 0.0 { 0.0 } else { 2.0 * (1.0 - l / v) };
+        let s_v = match v {
+            0.0 => 0.0,
+            _ => 2.0 * (1.0 - l / v),
+        };
         (s_v * 100.0, v * 100.0)
     }
 
@@ -63,10 +66,10 @@ impl Color {
     pub fn set_hsv(&mut self, saturation: f32, value: f32) {
         let (s_v, v) = (saturation / 100.0, value / 100.0);
         let l = v * (1.0 - s_v / 2.0);
-        let s = if l == 0.0 || l == 1.0 {
-            0.0
-        } else {
-            (v - l) / l.min(1.0 - l)
+        let s = match l {
+            // Black and white have no saturation, and the division below would be 0 / 0.
+            0.0 | 1.0 => 0.0,
+            _ => (v - l) / l.min(1.0 - l),
         };
         self.saturation = s * 100.0;
         self.lightness = l * 100.0;

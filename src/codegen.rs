@@ -2,22 +2,18 @@
 
 use crate::model::{Color, GradientState, ShadowState, Space, round};
 
-/// Prints a float the way Rust code usually shows it: `4.`, `0.5`, `-2.`.
-fn num(value: f32) -> String {
-    // Avoid printing "-0." for values that round to zero.
-    let value = if value == 0.0 { 0.0 } else { value };
-    let text = format!("{value}");
-    if text.contains('.') {
-        text
-    } else {
-        format!("{text}.")
-    }
-}
-
-/// CSS numbers don't need the trailing dot.
+/// Prints a number for CSS: `4`, `0.5`, `-2`.
 fn css_num(value: f32) -> String {
+    // Rounding a tiny negative (offset -0.0004 → -0.0) would otherwise print "-0".
     let value = if value == 0.0 { 0.0 } else { value };
     format!("{value}")
+}
+
+/// Prints a number as a Rust float: `4.`, `0.5`, `-2.`.
+fn num(value: f32) -> String {
+    // `px(4)` doesn't compile because px takes an f32, so whole numbers need the dot.
+    let text = css_num(value);
+    if text.contains('.') { text } else { text + "." }
 }
 
 fn rust_hsla(color: Color) -> String {
@@ -148,6 +144,14 @@ pub fn gradient_css(state: &GradientState) -> String {
 mod tests {
     use super::*;
     use crate::model::{ShadowLayer, Stop};
+
+    #[test]
+    fn numbers() {
+        assert_eq!(num(4.0), "4.");
+        assert_eq!(num(0.5), "0.5");
+        assert_eq!(num(round(-0.0004, 3)), "0.");
+        assert_eq!(css_num(round(-0.0004, 3)), "0");
+    }
 
     fn layer(inset: bool) -> ShadowLayer {
         ShadowLayer {
