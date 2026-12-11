@@ -5,10 +5,10 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, Background, Bounds, ClipboardItem, Context, Div, ElementId, Entity, Focusable,
-    FontWeight, Hsla, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, SharedString,
-    Stateful, StyledText, Subscription, Window, canvas, div, hsla, linear_color_stop,
-    linear_gradient, prelude::*, px, relative, rgb,
+    AnyElement, Background, Bounds, ClipboardItem, Context, DispatchPhase, Div, ElementId, Entity,
+    Focusable, FontWeight, Hsla, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point,
+    SharedString, Stateful, StyledText, Subscription, TouchDragEvent, TouchPhase, Window, canvas,
+    div, hsla, linear_color_stop, linear_gradient, prelude::*, px, relative, rgb,
 };
 
 use crate::codegen;
@@ -118,6 +118,9 @@ enum EditTarget {
     Hex(ColorTarget),
 }
 
+/// Below this window width the panels stack in one column, for phones.
+const NARROW: f32 = 760.;
+
 pub struct StyleGenerator {
     tab: Tab,
     shadow: ShadowState,
@@ -125,6 +128,7 @@ pub struct StyleGenerator {
     gradient: GradientState,
     dark_stage: bool,
     copied: Option<&'static str>,
+    narrow: bool,
     dragging: Option<Drag>,
     // Bounds are only known after painting, but clicks need them to compute a value.
     drag_bounds: Rc<RefCell<HashMap<Drag, Bounds<Pixels>>>>,
@@ -151,6 +155,7 @@ impl StyleGenerator {
             gradient: presets::gradient_presets()[0].1,
             dark_stage: false,
             copied: None,
+            narrow: false,
             dragging: None,
             drag_bounds: Rc::default(),
             editing: None,
@@ -294,13 +299,31 @@ impl StyleGenerator {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let store = self.drag_bounds.clone();
+        let view = cx.entity().downgrade();
         element
             .child(
                 canvas(
                     move |bounds, _, _| {
                         store.borrow_mut().insert(drag, bounds);
                     },
-                    |_, _, _, _| {},
+                    move |bounds, _, window, _| {
+                        window.on_mouse_event(move |event: &TouchDragEvent, phase, window, cx| {
+                            if phase != DispatchPhase::Bubble
+                                || !bounds.contains(&event.start_position)
+                            {
+                                return;
+                            }
+                            // Claiming the drag makes a finger move this control instead of scrolling the page.
+                            if event.phase == TouchPhase::Started {
+                                window.prevent_default();
+                            }
+                            view.update(cx, |this, cx| {
+                                this.drag_to(drag, event.position);
+                                cx.notify();
+                            })
+                            .ok();
+                        });
+                    },
                 )
                 .absolute()
                 .size_full(),
@@ -574,8 +597,8 @@ impl StyleGenerator {
 
     fn shadow_preview(&self) -> AnyElement {
         div()
-            .w(px(280.))
-            .h(px(180.))
+            .w(px(if self.narrow { 200. } else { 280. }))
+            .h(px(if self.narrow { 130. } else { 180. }))
             .rounded(px(self.shadow.corner_radius))
             .bg(self.shadow.background.to_hsla())
             .shadow(self.shadow.box_shadows())
@@ -644,8 +667,8 @@ impl StyleGenerator {
 
     fn gradient_preview(&self) -> AnyElement {
         div()
-            .w(px(280.))
-            .h(px(180.))
+            .w(px(if self.narrow { 200. } else { 280. }))
+            .h(px(if self.narrow { 130. } else { 180. }))
             .rounded(px(12.))
             .bg(self.gradient.to_background())
             .shadow(card_shadow())
@@ -753,6 +776,7 @@ impl StyleGenerator {
                 .whitespace_nowrap()
                 .child(StyledText::new(line).with_highlights(highlights))
         });
+        let narrow = self.narrow;
         div()
             .flex()
             .flex_col()
@@ -772,13 +796,15 @@ impl StyleGenerator {
             )
             .child(
                 div()
+                    .id(format!("code-{key}"))
+                    .overflow_x_scroll()
                     .py_4()
                     .px_5()
                     .rounded(px(8.))
                     .bg(rgb(SLATE_800))
                     .text_color(rgb(SLATE_200))
                     .font_family(MONO_FONT)
-                    .text_size(px(14.))
+                    .text_size(px(if narrow { 12. } else { 14. }))
                     .line_height(relative(1.7))
                     .flex()
                     .flex_col()
@@ -797,9 +823,11 @@ impl StyleGenerator {
 }
 
 impl Render for StyleGenerator {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Bounds from controls that are no longer shown (removed layer, other tab) must not linger.
         self.drag_bounds.borrow_mut().clear();
+        self.narrow = window.viewport_size().width < px(NARROW);
+        let narrow = self.narrow;
 
         let controls = match self.tab {
             Tab::Shadow => self.shadow_controls(cx),
@@ -816,12 +844,103 @@ impl Render for StyleGenerator {
             cx.notify();
         }));
 
+        let header = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .justify_between()
+            .gap_2()
+            .px_2()
+            .child(
+                div()
+                    .font_family(TITLE_FONT)
+                    .text_size(px(if narrow { 20. } else { 24. }))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(SLATE_900))
+                    .child(">_ gpui style generator"),
+            )
+            .child(
+                div()
+                    .flex()
+                    .gap_1()
+                    .child(self.tab_button(Tab::Shadow, "Box shadow", cx))
+                    .child(self.tab_button(Tab::Gradient, "Gradient", cx)),
+            );
+
+        let preview_card = card()
+            .relative()
+            .flex()
+            .items_center()
+            .justify_center()
+            .overflow_hidden()
+            .when(dark_stage, |this| this.bg(rgb(SLATE_900)))
+            .when(!dark_stage, |this| this.bg(rgb(SLATE_100)))
+            .child(preview)
+            .child(div().absolute().top_3().right_3().child(stage_toggle));
+
+        let controls_card = card()
+            .id("controls")
+            .py_5()
+            .px(px(if narrow { 16. } else { 24. }))
+            .flex()
+            .flex_col()
+            .gap_6()
+            .child(self.presets(cx))
+            .child(controls);
+
+        let output_card = card()
+            .id("output")
+            .py_5()
+            .px(px(if narrow { 16. } else { 24. }))
+            .child(self.output(cx));
+
+        // Phones: the preview stays on top while the controls and code scroll under it.
+        let body = if narrow {
+            div()
+                .flex_1()
+                .min_h_0()
+                .flex()
+                .flex_col()
+                .gap_3()
+                .child(preview_card.h(px(220.)).flex_none())
+                .child(
+                    div()
+                        .id("scroll")
+                        .flex_1()
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .child(controls_card)
+                        .child(output_card),
+                )
+        } else {
+            div()
+                .flex_1()
+                .min_h_0()
+                .flex()
+                .gap_4()
+                .child(controls_card.w(px(400.)).h_full().overflow_y_scroll())
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .h_full()
+                        .flex()
+                        .flex_col()
+                        .gap_4()
+                        .child(preview_card.flex_1().min_h(px(260.)))
+                        .child(output_card.h(px(340.)).overflow_y_scroll()),
+                )
+        };
+
         div()
             .size_full()
             .flex()
             .flex_col()
-            .gap_4()
-            .p_4()
+            .gap(px(if narrow { 12. } else { 16. }))
+            .p(px(if narrow { 12. } else { 16. }))
             .bg(rgb(PAGE_BG))
             .text_color(rgb(SLATE_800))
             .font_family(UI_FONT)
@@ -849,80 +968,8 @@ impl Render for StyleGenerator {
                     cx.notify();
                 }),
             )
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .px_2()
-                    .child(
-                        div()
-                            .font_family(TITLE_FONT)
-                            .text_size(px(24.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(SLATE_900))
-                            .child(">_ gpui style generator"),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .gap_1()
-                            .child(self.tab_button(Tab::Shadow, "Box shadow", cx))
-                            .child(self.tab_button(Tab::Gradient, "Gradient", cx)),
-                    ),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .gap_4()
-                    .child(
-                        card()
-                            .id("controls")
-                            .w(px(400.))
-                            .h_full()
-                            .overflow_y_scroll()
-                            .py_5()
-                            .px_6()
-                            .flex()
-                            .flex_col()
-                            .gap_6()
-                            .child(self.presets(cx))
-                            .child(controls),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .h_full()
-                            .flex()
-                            .flex_col()
-                            .gap_4()
-                            .child(
-                                card()
-                                    .relative()
-                                    .flex_1()
-                                    .min_h(px(260.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .when(dark_stage, |this| this.bg(rgb(SLATE_900)))
-                                    .when(!dark_stage, |this| this.bg(rgb(SLATE_100)))
-                                    .child(preview)
-                                    .child(div().absolute().top_3().right_3().child(stage_toggle)),
-                            )
-                            .child(
-                                card()
-                                    .id("output")
-                                    .h(px(340.))
-                                    .overflow_y_scroll()
-                                    .py_5()
-                                    .px_6()
-                                    .child(self.output(cx)),
-                            ),
-                    ),
-            )
+            .child(header)
+            .child(body)
     }
 }
 
